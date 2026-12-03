@@ -175,14 +175,34 @@ section{padding:96px 0;border-top:1px solid var(--line)}
 .mail:hover{color:var(--amber)}
 footer{border-top:1px solid var(--line);padding:28px 0;font-size:.9rem;color:var(--muted)}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* interactive night-sky background */
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#glow{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(420px circle at var(--gx,50%) var(--gy,30%),#F4B86014,transparent 70%);transition:opacity .4s}
+nav,header,main,footer{position:relative}
+section{background:transparent}
+.bg-hint{margin-top:44px;font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:10px}
+.bg-hint i{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px var(--amber)}
+@media (hover:none){.bg-hint .desk{display:none}}
+@media (hover:hover){.bg-hint .touch{display:none}}
+/* cursor spotlight on cards */
+.proj,.card{position:relative;isolation:isolate}
+.proj::after,.card::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;z-index:-1;
+  background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),#F4B86026,transparent 60%)}
+.proj:hover::after,.card:hover::after{opacity:1}
+.card{background:#0E1830b3;backdrop-filter:blur(2px)}
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
 
 <nav id="nav">
   <div class="wrap">
     <a href="#top" class="logo">AV<span>.</span></a>
     <ul>
+      <li><a href="#education">Education</a></li>
       <li><a href="#experience">Experience</a></li>
       <li><a href="#projects">Projects</a></li>
       <li><a href="#off-the-clock">Off the clock</a></li>
@@ -207,6 +227,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <a href="https://www.linkedin.com/in/anoopvasistna/" target="_blank" rel="noopener">LinkedIn</a>
         <a href="Anoop_Vasist_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
       </div>
+      <p class="bg-hint" data-in="5"><i></i><span class="desk">Move your cursor around, and click anywhere on the sky.</span><span class="touch">Tap anywhere on the sky.</span></p>
     </div>
     <figure class="portrait" data-in="3" style="margin:0">
       <img src="photo.jpg" alt="Anoop smiling in front of the Lower Manhattan skyline at dusk" width="780" height="714">
@@ -216,6 +237,26 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </header>
 
 <main>
+<section id="education">
+  <div class="wrap sec-head">
+    <h2>Education</h2>
+    <div class="two">
+      <article class="card">
+        <p class="when">Sep 2025 to May 2027</p>
+        <h3>New York University</h3>
+        <p class="sub">MS in Computer Science, Tandon</p>
+        <p class="muted">Algorithms, operating systems, system design, big data, machine learning, blockchain.</p>
+      </article>
+      <article class="card">
+        <p class="when">Dec 2021 to May 2025</p>
+        <h3>RNS Institute of Technology</h3>
+        <p class="sub">BE in Computer Science, GPA 3.95/4.0</p>
+        <p class="muted">Ranked 3 of 200 in the department, with three academic excellence medals.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
 <section id="experience">
   <div class="wrap sec-head">
     <h2>Experience<small>Where I've shipped code that real people used every week.</small></h2>
@@ -225,7 +266,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <h3>New York University</h3>
         <p class="role">CS Team Lead, PASS Tutoring</p>
         <ul>
-          <li>Lead a team of <span class="num">15+ peer tutors</span> supporting <span class="num">50+ CS students</span> each semester, and tutor students weekly myself.</li>
+          <li>Lead a team of <span class="num">15+ peer tutors</span> supporting <span class="num">60 CS students</span> each semester, and tutor students weekly myself.</li>
           <li>Hire new tutors through technical interviews and graded entrance exams, and set the program's quality benchmarks.</li>
         </ul>
       </article>
@@ -237,7 +278,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           <li>Built an AI evaluation assistant that auto-reviewed candidate code, cutting review time from <span class="num">60–90 min to about 15 min</span> per candidate across 210+ interns a week.</li>
           <li>Integrated LLM APIs into the assessment pipeline (<span class="num">~4,000 requests/week</span>) and hardened prompts against injection and answer leakage.</li>
           <li>Pipelined next-question generation while candidates answered, removing 20–30 s waits between questions.</li>
-          <li>Shipped 25+ Spring Boot REST endpoints with RBAC and JWT session isolation, containerized with Docker behind CI/CD.</li>
+          <li>Shipped 25+ Spring Boot REST endpoints with RBAC and JWT session isolation, containerized with Docker behind CI/CD, and took part in peer code reviews.</li>
         </ul>
       </article>
       <article class="job">
@@ -260,8 +301,20 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="projects">
         <article class="proj">
           <div>
+            <h3>Vyayam: AI gym coach</h3>
+            <p>An offline-first PWA that plans your training week around your days, equipment and injuries. A deterministic engine does the planning; a guarded AI coach (Groq, then Gemini, then rule-based fallback) answers questions, with a safety screen, strict JSON schemas and engine validation on every action.</p>
+            <ul class="tags"><li>Python</li><li>FastAPI</li><li>React</li><li>TypeScript</li><li>PostgreSQL</li><li>LLMs</li></ul>
+            <div class="links">
+              <a class="btn solid" href="https://vyayam-08h5.onrender.com" target="_blank" rel="noopener">Live demo</a>
+              <a class="btn" href="https://github.com/anupvna/vyayam" target="_blank" rel="noopener">Code</a>
+            </div>
+          </div>
+          <div class="stat"><strong>25,000</strong><span>generated weeks checked by property tests, 0 rule violations. 647 tests, Lighthouse 99.</span></div>
+        </article>
+        <article class="proj">
+          <div>
             <h3>Relay</h3>
-            <p>A webhook delivery service that uses PostgreSQL as a concurrent job queue, with lease-based crash recovery, HMAC-signed payloads, retries with jittered backoff, a dead-letter queue and a live dashboard. It holds 99.9% delivery with zero duplicates even when 30% of receivers fail.</p>
+            <p>A webhook delivery service that uses PostgreSQL as a concurrent job queue, with lease-based crash recovery, HMAC-signed payloads, jittered retries and a dead-letter queue with replay. It holds 99.9% delivery with zero duplicates when 30% of receivers fail, and sustains 380 events/s on one process.</p>
             <ul class="tags"><li>Python</li><li>FastAPI</li><li>asyncio</li><li>PostgreSQL</li><li>Docker</li></ul>
             <div class="links">
               <a class="btn solid" href="https://relay-webhooks.onrender.com" target="_blank" rel="noopener">Live demo</a>
@@ -270,22 +323,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           </div>
           <div class="stat"><strong>7.8×</strong><span>faster p50 latency (92 s to 12 s) after fixing head-of-line blocking</span></div>
         </article>
-        <article class="proj">
-          <div>
-            <h3>Job Application Tracker</h3>
-            <p>A multi-user tracker with session auth written from scratch: scrypt hashing, HttpOnly cookies, CSRF protection and rate limiting. Zod schemas are shared between React and Express as one validation contract, deployed serverless on Vercel with Neon Postgres.</p>
-            <ul class="tags"><li>TypeScript</li><li>React</li><li>Node.js</li><li>Express</li><li>PostgreSQL</li></ul>
-            <div class="links">
-              <a class="btn solid" href="https://job-tracker-chi-five-17.vercel.app" target="_blank" rel="noopener">Live demo</a>
-              <a class="btn" href="https://github.com/anupvna/job-tracker" target="_blank" rel="noopener">Code</a>
-            </div>
-          </div>
-          <div class="stat"><strong>254</strong><span>tests in CI, 87.5% line coverage, 136 ms p95 API latency</span></div>
-        </article>
       </div>
       <div class="earlier">
         <h3>Earlier work</h3>
         <ul>
+          <li><b><a href="https://job-tracker-chi-five-17.vercel.app" target="_blank" rel="noopener">Job Application Tracker</a></b><span>Multi-user tracker with session auth built from scratch, shared Zod validation, 254 tests in CI.</span></li>
           <li><b>Street View Geolocation</b><span>Transformer-based multi-view model predicting U.S. state and GPS from 263,920 panoramas. 0.943 Kaggle score.</span></li>
           <li><b>Job Prep AI</b><span>Mock-interview platform with resume parsing and LLM-driven behavioral and technical rounds. React, Django, MySQL.</span></li>
           <li><b>Gourmet Vision</b><span>CNN food classifier (91% accuracy) that turns a photo into a downloadable recipe PDF.</span></li>
@@ -299,11 +341,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="wrap sec-head">
     <h2>Toolkit</h2>
     <dl class="skills" style="margin:0">
-      <div><dt>Languages</dt><dd>Java, Python, TypeScript, JavaScript, C++, C, SQL</dd></div>
-      <div><dt>Backend &amp; data</dt><dd>Spring Boot, FastAPI, Node.js, Express, Django, PostgreSQL, MySQL, MongoDB</dd></div>
-      <div><dt>Frontend</dt><dd>React, HTML/CSS, Angular</dd></div>
-      <div><dt>Cloud &amp; DevOps</dt><dd>AWS, GCP, Docker, GitHub Actions CI/CD, Vercel</dd></div>
-      <div><dt>AI</dt><dd>LLM API integration, prompt engineering, PyTorch, Claude Code</dd></div>
+      <div><dt>Languages</dt><dd>Java, Python, TypeScript, JavaScript, SQL, C++, C, C#</dd></div>
+      <div><dt>Backend &amp; frontend</dt><dd>Spring Boot, FastAPI, Node.js, Express, Django, React, PostgreSQL, MongoDB</dd></div>
+      <div><dt>Cloud &amp; DevOps</dt><dd>Docker, GitHub Actions CI/CD, Git, AWS, PWAs</dd></div>
+      <div><dt>AI &amp; testing</dt><dd>LLM APIs (Groq, Gemini), prompt engineering, LLM evaluation, pytest, Hypothesis, Vitest, Claude Code</dd></div>
     </dl>
   </div>
 </section>
@@ -350,25 +391,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
 </section>
 
-<section id="education">
-  <div class="wrap sec-head">
-    <h2>Education</h2>
-    <div class="two">
-      <article class="card">
-        <p class="when">Sep 2025 to May 2027</p>
-        <h3>New York University</h3>
-        <p class="sub">MS in Computer Science, Tandon</p>
-        <p class="muted">Algorithms, computer vision, information visualization, software engineering, big data.</p>
-      </article>
-      <article class="card">
-        <p class="when">Dec 2021 to May 2025</p>
-        <h3>RNS Institute of Technology</h3>
-        <p class="sub">BE in Computer Science, GPA 3.95/4.0</p>
-        <p class="muted">Ranked 3 of 200 in the department, with three academic excellence medals.</p>
-      </article>
-    </div>
-  </div>
-</section>
+
 
 <section class="contact" id="contact">
   <div class="wrap">
@@ -445,6 +468,62 @@ document.getElementById('sarali').addEventListener('click',()=>{
   const c=audio(),t0=c.currentTime+.05,step=.42;
   sarali.forEach((i,j)=>{pluck(fr(i),t0+j*step,1.1);flash(i,j*step*1000+50);});
 });
+
+/* ---------- night sky: drifting city lights that connect near the cursor ---------- */
+(()=>{
+  const cv=document.getElementById('sky'),g=cv.getContext('2d'),glow=document.getElementById('glow');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W,H,dpr,pts=[],pulses=[];
+  const m={x:-999,y:-999,active:false,t:0};
+  function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.min(230,Math.round(W*H/7000));pts=[];
+    for(let i=0;i<n;i++){const warm=Math.random()<.22;pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.12,
+      r:Math.random()*1.3+.5,c:warm?[244,184,96]:[200,214,240],tw:Math.random()*6.28,flash:0});}}
+  size();addEventListener('resize',size);
+  addEventListener('pointermove',e=>{m.x=e.clientX;m.y=e.clientY;m.active=true;m.t=performance.now();
+    glow.style.setProperty('--gx',e.clientX+'px');glow.style.setProperty('--gy',e.clientY+'px');},{passive:true});
+  document.addEventListener('pointerleave',()=>{m.active=false});
+  addEventListener('pointerdown',e=>{if(e.target.closest('a,button,input,.swara'))return;pulses.push({x:e.clientX,y:e.clientY,r:0});if(still)draw(0);});
+  let last=scrollY,shift=0;
+  function draw(t){
+    g.clearRect(0,0,W,H);
+    // idle: a soft attractor wanders so the sky stays alive without a mouse
+    const idle=!m.active||performance.now()-m.t>4000;
+    const ax=idle?W*(.5+.32*Math.sin(t/5200)):m.x, ay=idle?H*(.42+.25*Math.sin(t/3700)):m.y;
+    const reach=idle?150:200;
+    const dy=scrollY-last;last=scrollY;shift=dy*.12;
+    const near=[];
+    for(const p of pts){
+      if(!still){p.x+=p.vx;p.y+=p.vy-shift;
+        const dx=ax-p.x,dyy=ay-p.y,d=Math.hypot(dx,dyy);
+        if(d<reach&&d>1){p.x+=dx/d*.18;p.y+=dyy/d*.18;}
+        if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;if(p.y<-10)p.y=H+10;if(p.y>H+10)p.y=-10;}
+      const d=Math.hypot(ax-p.x,ay-p.y);
+      for(const q of pulses){if(Math.abs(Math.hypot(q.x-p.x,q.y-p.y)-q.r)<10)p.flash=1;}
+      p.flash*=.94;
+      const tw=.55+.45*Math.sin(t/900+p.tw);
+      const boost=d<reach?(1-d/reach):0; if(boost>0)near.push([p,boost]);
+      const a=Math.min(1,.4*tw+boost*.7+p.flash);
+      const col=p.flash>.05?[255,122,174]:p.c;
+      g.beginPath();g.arc(p.x,p.y,p.r+boost*1.2+p.flash*1.5,0,6.283);
+      g.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${a})`;g.fill();
+    }
+    // connect lights near the cursor: a little graph that follows you
+    g.lineWidth=.7;
+    for(let i=0;i<near.length;i++)for(let j=i+1;j<near.length;j++){
+      const [a,ba]=near[i],[b,bb]=near[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<110){g.strokeStyle=`rgba(244,184,96,${(1-d/110)*Math.min(ba,bb)*.55})`;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();}}
+    // click pulses
+    pulses=pulses.filter(q=>q.r<Math.max(W,H));
+    for(const q of pulses){q.r+=still?9999:7;const a=Math.max(0,.35-q.r/1400);
+      g.strokeStyle=`rgba(255,122,174,${a})`;g.lineWidth=1.2;g.beginPath();g.arc(q.x,q.y,q.r,0,6.283);g.stroke();}
+    if(!still)requestAnimationFrame(draw);
+  }
+  if(still)draw(0);else requestAnimationFrame(draw);
+  // spotlight that follows the cursor inside cards
+  document.querySelectorAll('.proj,.card').forEach(el=>el.addEventListener('pointermove',e=>{
+    const r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px');}));
+})();
 </script>
 </body>
 </html>
